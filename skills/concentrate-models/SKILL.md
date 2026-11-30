@@ -126,18 +126,13 @@ Example: 200,000 input + 20,000 output tokens on a model at $2 in / $10 out per 
 2. Run `grep -oE "$P"` on each saved file (or on `/v1/models/{slug}` for the top few).
 3. Drop rows with `"chat":false` unless the user asked about them, and flag any `deprecated_at`.
 4. For every model you list, check its `pricing` for a future `date_gte` condition and state the new price and date. Do this even if you parse the JSON with your own code.
-5. Answer with a table and say when the data was fetched. Example output from 30 Nov 2026 (always re-query; prices change):
+5. Answer with a table, newest first, and say when the data was fetched. Always use live data; prices change. The shape:
 
 | Model (slug) | Maker | Released | Input $/1M | Output $/1M | Cached input $/1M | Context | Max output | Providers |
 |---|---|---|---|---|---|---|---|---|
-| gemini-4-neon | Google | 2026-11-18 | 3.00 | 15.00 | 0.15 | 1,048,576 | 65,536 | ai-studio, vertex |
-| gpt-6.2-sol | OpenAI | 2026-11-17 | 2.00 | 10.00 | 0.10 | 1,050,000 | 128,000 | openai, azure |
-| gpt-6.2-astra | OpenAI | 2026-11-17 | 8.00 | 40.00 | 0.40 | 1,050,000 | 128,000 | openai, azure |
-| gemini-4-hydrogen | Google | 2026-11-12 | 1.50 | 7.50 | 0.075 | 1,048,576 | 65,536 | ai-studio, vertex |
-| gemini-4-carbon | Google | 2026-11-10 | 2.00 | 10.00 | 0.10 | 1,048,576 | 65,536 | ai-studio, vertex |
-| gpt-6.1-terra | OpenAI | 2026-10-26 | 1.00 | 5.00 | 0.05 | 1,050,000 | 128,000 | openai, azure, bedrock |
+| `<slug>` | `<author>` | `<YYYY-MM-DD>` | `<input>` | `<output>` | `<cache read>` | `<context_window>` | `<max_output_tokens>` | `<provider slugs>` |
 
-Notes for that answer: `gemini-4-carbon` had a scheduled change to $4 / $20 / $0.20 from 2026-12-01, and `gpt-6.2-sol` has higher prices for prompts of 272k+ tokens and for priority tiers.
+Below the table, note any scheduled price change (new price and date), and any higher prices for long prompts (`input_gte`) or priority tiers.
 
 ## Choosing and routing a model
 
