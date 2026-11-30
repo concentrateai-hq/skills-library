@@ -1,0 +1,12 @@
+{
+  "name": "concentrate-skills",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agent Skills for Concentrate AI",
+  "license": "MIT",
+  "repository": "github:concentrateai-hq/skills-library",
+  "keywords": ["pi-package", "agent-skills", "concentrate"],
+  "pi": {
+    "skills": ["./skills"]
+  }
+}

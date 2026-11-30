@@ -1,41 +1,75 @@
 # Concentrate AI Skills
 
-A collection of [Agent Skills](https://agentskills.io) for building with [Concentrate AI](https://concentrate.ai) — a unified API for [170+ AI models](https://concentrate.ai/models), automatic cost/latency routing, and Zero Data Retention (ZDR) privacy.
+A collection of [Agent Skills](https://agentskills.io) for building with [Concentrate AI](https://concentrate.ai) — a unified API for [200+ AI models](https://concentrate.ai/models), automatic cost/latency routing, and Zero Data Retention (ZDR) privacy.
 
-These skills work with any agent that supports the Agent Skills standard, including Claude Code, Cursor, OpenCode, Codex, and Gemini CLI. For agents that support plugins, installing via the native plugin system is recommended as skills will auto-update.
+These skills work with any agent that supports the Agent Skills standard, including Claude Code, Codex, Cursor, OpenCode, Pi, and Gemini CLI.
 
 ## Install
+
+### Any agent (recommended)
+
+The open [`skills`](https://github.com/vercel-labs/skills) installer works with Claude Code, Codex, Cursor, OpenCode, Pi, Gemini CLI, GitHub Copilot and many other agents. It asks which skills and agents to install to:
+
+```bash
+npx skills add concentrateai-hq/skills-library
+```
+
+Install one skill for every project (`-g`), without prompts:
+
+```bash
+npx skills add concentrateai-hq/skills-library --skill concentrate-models -g -y
+```
+
+Add `-a <agent>` (for example `-a pi` or `-a claude-code`) to pick agents, and run `npx skills update` to get new versions. Requires Node.js 22.20 or later.
+
+### Pi
+
+```bash
+pi install git:github.com/concentrateai-hq/skills-library
+```
+
+Run `pi update --extensions` to get new versions. Pi also loads skills from `~/.agents/skills/`, so the `npx skills` install above works too. To force the skill for one request, type `/skill:concentrate-models` followed by your question.
 
 ### Claude Code
 
 ```text
-/plugin marketplace add concentrate-ai/skills-library
+/plugin marketplace add concentrateai-hq/skills-library
 /plugin install concentrate@concentrate
 ```
 
 ### GitHub CLI (`gh skill`)
 
 ```bash
-gh skill install concentrate-ai/skills-library
+gh skill install concentrateai-hq/skills-library
 ```
 
 To install a specific skill:
 
 ```bash
-gh skill install concentrate-ai/skills-library concentrate-models
+gh skill install concentrateai-hq/skills-library concentrate-models
 ```
 
 ### Cursor
 
-Add via **Settings → Rules → Add Rule → Remote Rule (GitHub)** with `concentrate-ai/skills-library`.
+Add via **Settings → Rules → Add Rule → Remote Rule (GitHub)** with `concentrateai-hq/skills-library`.
 
 ### OpenCode
 
 ```bash
 mkdir -p ~/.config/opencode/skills
-git clone https://github.com/concentrate-ai/skills-library.git /tmp/concentrate-skills
+git clone https://github.com/concentrateai-hq/skills-library.git /tmp/concentrate-skills
 cp -r /tmp/concentrate-skills/skills/* ~/.config/opencode/skills/
 rm -rf /tmp/concentrate-skills
+```
+
+### Manual
+
+Each skill is a folder with a `SKILL.md`. To add only the models skill to any agent that reads `~/.agents/skills/` (for example Pi and Codex):
+
+```bash
+mkdir -p ~/.agents/skills/concentrate-models
+curl -fsSL https://raw.githubusercontent.com/concentrateai-hq/skills-library/main/skills/concentrate-models/SKILL.md \
+  -o ~/.agents/skills/concentrate-models/SKILL.md
 ```
 
 ## Skills
@@ -45,7 +79,7 @@ Skills are contextual and auto-loaded based on your conversation. When a request
 | Skill | Description |
 |---|---|
 | [`concentrate-responses`](skills/concentrate-responses/SKILL.md) | Standard Responses API (`/v1/responses`), stateful turns, function tools, structured JSON output, web search, SSE streaming, and caching |
-| [`concentrate-models`](skills/concentrate-models/SKILL.md) | Model catalog discovery, provider prefixes (`bedrock/...`, `anthropic/...`), dynamic cost/latency routing, and capabilities |
+| [`concentrate-models`](skills/concentrate-models/SKILL.md) | Live model catalog and pricing (latest models per maker, per-provider prices, context limits, ZDR/BAA), provider prefixes, and cost/latency routing |
 | [`concentrate-multimodal`](skills/concentrate-multimodal/SKILL.md) | Vision input processing, base64 and URL image inputs, format support, and resolution detail controls |
 | [`concentrate-data-controls`](skills/concentrate-data-controls/SKILL.md) | Zero Data Retention (ZDR), request logging, PII redaction guardrails (`redact-v1`), and Bring Your Own Key (BYOK) |
 | [`concentrate-integrations`](skills/concentrate-integrations/SKILL.md) | Client setups (Claude Code, Cursor, OpenAI/Anthropic SDKs) and migrations from other gateways (OpenRouter, LiteLLM, Vercel, etc.) |

@@ -17,7 +17,7 @@ GET /v1/models/authors/{author}
 
 `GET /v1/models` returns the combined OpenAI-compatible shape with `data[]`, basic limits, and normalized capability summaries. `GET /v1/models/{model}` returns the native detail shape with per-provider pricing, `supports`, `image_processing`, `pdf_processing`, and `zdr`. Use model detail when provider-specific behavior matters.
 
-The list endpoint accepts documented dot-notation filters. Equality filters and numeric suffixes (`.gte`, `.lte`, `.gt`, `.lt`) are ANDed. Examples:
+The list endpoint accepts documented dot-notation filters. Equality filters and numeric suffixes (`.gte`, `.lte`, `.gt`, `.lt`) are ANDed. Any unsupported parameter (for example `limit`) makes the endpoint return an empty list, so when in doubt fetch without parameters and filter locally, or use `/v1/models/authors/{author}`. Examples:
 
 ```text
 /v1/models?author.slug=anthropic
