@@ -76,4 +76,20 @@ Parse the returned output text as JSON and validate it in the application even w
 
 ## Web search
 
-Use the built-in web-search tool only as documented on the official web-search page and confirm provider capability first. Preserve citation annotations returned in message content instead of manufacturing citations from plain text.
+Add a built-in tool; the gateway executes searches, so the application does not return function results for this tool:
+
+```json
+{ "type": "web_search", "engine": { "type": "auto" } }
+```
+
+`engine.type` controls the backend:
+
+- `auto` (default) uses native search when the selected model/provider supports it, otherwise Concentrate's Exa engine.
+- `native` requires provider-native search support.
+- `exa` forces the gateway engine, including on models without native search. Do not reject these models merely because their native `supports.tools.web_search` flag is false.
+
+`search_context_size`, `filters.allowed_domains`, and `user_location` follow the web-search guide. Vertex Gemini and Mistral ignore these controls on their native search; use Exa when those controls must apply across providers.
+
+Native search counts are in `tool_usage.web_search.num_requests`. Exa queries are billed separately and counted in `usage.tool_calls.exa_web_search`; do not combine them with native search counts or count the same usage twice. Check current search pricing rather than assuming token-only billing.
+
+Preserve citation annotations in message content and the source URLs in `web_search_call.action.sources` when returned. Do not manufacture citations from plain text.

@@ -5,12 +5,12 @@ description: Configure and reason about Concentrate AI Zero Data Retention, requ
 
 # Concentrate Data Controls
 
-Treat ZDR, logging, guardrails, and BYOK as dashboard/key-scope controls. They are not ordinary per-request switches. Keep distinct what Concentrate stores, what upstream providers retain, what is redacted, and whose provider credential is billed.
+Configure inherited privacy policy in the dashboard. Requests can also tighten ZDR, logging, redaction, and routing for that request; they cannot loosen the key's effective settings. BYOK credentials remain dashboard-managed. Keep distinct what Concentrate stores, what upstream providers retain, what is redacted, and whose provider credential is billed.
 
 ## Workflow
 
 1. Identify the requirement: upstream retention, Concentrate request logging, PII redaction, provider ownership/billing, or a combination.
-2. Determine the policy scope (organization, team, user, or key) and whether a higher-level policy locks the setting.
+2. Determine the policy scope (organization, team, user, or key), inherited enforcement, and whether the user needs a request-only override. Send top-level `zdr`, `logging`, or `redact` objects only within those effective constraints.
 3. For ZDR, inspect the exact model/provider pair in `GET /v1/models/{model}`. Only a provider whose `zdr` value is an object qualifies.
 4. For guardrails, account for the output-streaming limitation and configure at least one entity type before using `redact-v1`.
 5. For BYOK, configure credentials in the dashboard and verify `cost.byok` in responses rather than adding custom request headers.
@@ -24,7 +24,7 @@ Treat ZDR, logging, guardrails, and BYOK as dashboard/key-scope controls. They a
 ## Boundaries
 
 - ZDR is a property of a model/provider pair, not a model author or model name.
-- A provider prefix alone does not enable key-level ZDR enforcement; configure ZDR on the key when the strict policy is required.
+- A provider prefix alone does not enable ZDR enforcement. Enable it on the key or with `"zdr": { "enabled": true }` on the request.
 - Output redaction does not apply to streamed responses.
 - BYOK keys are dashboard-managed, encrypted, write-only credentials. Never request that users paste them into source code or skill files.
 - Do not make legal, HIPAA, GDPR, or audit-certification claims beyond what the official policies and the user's compliance team establish.

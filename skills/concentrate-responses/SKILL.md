@@ -19,12 +19,12 @@ Use `POST https://api.concentrate.ai/v1/responses` as the default production int
 
 - For endpoint shape, authentication, output extraction, stateful turns, and compatibility boundaries, read [references/core-api.md](references/core-api.md).
 - For function tools, structured JSON, or web search, read [references/tools-structured-search.md](references/tools-structured-search.md).
-- For SSE, prompt caching, retries, or failures, read [references/streaming-caching-errors.md](references/streaming-caching-errors.md).
+- For SSE, prompt caching, service tiers, retries, or failures, read [references/streaming-caching-errors.md](references/streaming-caching-errors.md).
 
 ## Guardrails
 
 - Responses function tools use top-level `name` and `parameters`; the nested Chat Completions `function` shape is wrong here.
 - Treat model/provider feature support as live data. Routing may degrade unsupported optional features, so pin or restrict a provider when a feature is mandatory.
-- Guardrails, ZDR, request logging, and BYOK are key/dashboard policies, not ordinary Responses body parameters. Use `concentrate-data-controls` for those workflows.
+- Requests can tighten inherited settings with top-level `zdr`, `logging`, `redact`, and `routing` objects, but cannot loosen the key's effective policy. BYOK credentials remain dashboard-managed. Use `concentrate-data-controls` for these workflows.
 - Chat Completions and Messages endpoints are beta compatibility layers. The official docs recommend Responses for production.
 - Do not invent image-generation, audio, video, embeddings, batch, files, or fine-tuning endpoints. Only use documented surfaces.

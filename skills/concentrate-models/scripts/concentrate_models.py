@@ -19,8 +19,14 @@ from urllib.request import Request, urlopen
 
 API = "https://api.concentrate.ai/v1/models"
 
+
+def supports_image(supports: dict[str, Any]) -> bool:
+    image = supports.get("input", {}).get("image", {})
+    return any(value is True for value in image.values()) if isinstance(image, dict) else image is True
+
+
 CAPABILITIES = {
-    "input.image": lambda s: bool(s.get("input", {}).get("image")),
+    "input.image": supports_image,
     "input.file.pdf": lambda s: bool(s.get("input", {}).get("file", {}).get("pdf")),
     "text.format.json_schema": lambda s: bool(s.get("text", {}).get("format", {}).get("json_schema")),
     "tools.function_calling": lambda s: bool(s.get("tools", {}).get("function_calling")),
@@ -75,12 +81,12 @@ def providers_of(model: dict[str, Any], only: str | None = None) -> dict[str, di
 
 
 def standard_tier(provider: dict[str, Any]) -> dict[str, Any]:
-    """The pricing entry without a `condition` is the standard price."""
+    """Public pricing resolves effective dates; descriptions do not gate a tier."""
     pricing = provider.get("pricing")
     if isinstance(pricing, dict):
         return pricing
     for entry in pricing or []:
-        if isinstance(entry, dict) and "condition" not in entry:
+        if isinstance(entry, dict) and not set(entry.get("condition") or {}) - {"description"}:
             return entry
     return {}
 
@@ -116,7 +122,7 @@ def scheduled_changes(provider: dict[str, Any]) -> list[dict[str, Any]]:
         if isinstance(start, (int, float)) and start > now_ms:
             tokens = entry.get("tokens", {})
             changes.append({
-                "effective": datetime.fromtimestamp(start / 1000, tz=timezone.utc).strftime("%Y-%m-%d"),
+                "effective": datetime.fromtimestamp(start / 1000, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "input_per_1m_usd": per_million(tokens.get("input")),
                 "output_per_1m_usd": per_million(tokens.get("output")),
                 "cached_input_per_1m_usd": per_million(tokens.get("cache", {}).get("read")),
@@ -126,6 +132,15 @@ def scheduled_changes(provider: dict[str, Any]) -> list[dict[str, Any]]:
 
 def money(value: float | None) -> str:
     return "-" if value is None else f"${value:g}"
+
+
+def print_scheduled_changes(model: str, provider: str, data: dict[str, Any]) -> None:
+    for change in scheduled_changes(data):
+        print(
+            f"  {model} [{provider}] from {change['effective']} (UTC): "
+            f"input {money(change['input_per_1m_usd'])}, output {money(change['output_per_1m_usd'])}, "
+            f"cached input {money(change['cached_input_per_1m_usd'])} per 1M tokens"
+        )
 
 
 def max_limit(model: dict[str, Any], key: str, only: str | None = None) -> int:
@@ -139,26 +154,29 @@ def cheapest(model: dict[str, Any], only: str | None = None) -> dict[str, float 
     return min(rows, key=lambda r: (r["input"], r["output"] or 0)) if rows else {"input": None, "output": None, "cached_input": None}
 
 
-def is_chat(model: dict[str, Any], only: str | None = None) -> bool:
-    return any(p.get("supports", {}).get("endpoint", {}).get("chat", True) for p in providers_of(model, only).values())
-
-
 def list_models(args: argparse.Namespace) -> None:
     if args.author:
         models = as_list(fetch(f"/authors/{quote(args.author, safe='')}"))
     else:
         models = as_list(fetch())
 
-    if args.provider:
-        models = [m for m in models if providers_of(m, args.provider)]
     if args.search:
         term = args.search.casefold()
         models = [m for m in models if term in " ".join(str(m.get(k, "")) for k in ("slug", "name", "description")).casefold()]
-    if args.capability:
-        check = CAPABILITIES[args.capability]
-        models = [m for m in models if any(check(p.get("supports", {})) for p in providers_of(m, args.provider).values())]
-    if args.chat:
-        models = [m for m in models if is_chat(m, args.provider)]
+    if args.provider or args.capability or args.chat:
+        filtered = []
+        for model in models:
+            providers = {}
+            for slug, data in providers_of(model, args.provider).items():
+                supports = data.get("supports", {})
+                if args.capability and not CAPABILITIES[args.capability](supports):
+                    continue
+                if args.chat and supports.get("endpoint", {}).get("chat") is not True:
+                    continue
+                providers[slug] = data
+            if providers:
+                filtered.append({**model, "providers": providers})
+        models = filtered
 
     key = {
         "name": lambda m: str(m.get("name") or m.get("slug") or "").casefold(),
@@ -184,6 +202,9 @@ def list_models(args: argparse.Namespace) -> None:
             f"{max_limit(m, 'context_window', args.provider) or '-':>9}  {','.join(providers_of(m, args.provider))}"
         )
     print("\nPrices are standard USD per 1M tokens, cheapest provider shown. Use `show <model>` for every provider and tier.")
+    for model in models:
+        for slug, data in providers_of(model, args.provider).items():
+            print_scheduled_changes(str(model.get("slug", "-")), slug, data)
 
 
 def summary(detail: dict[str, Any], only: str | None = None) -> dict[str, Any]:
@@ -230,6 +251,7 @@ def compare_models(args: argparse.Namespace) -> None:
                 f"{money(price['cached_input']):>8} {data.get('context_window') or '-':>9} {data.get('max_output_tokens') or '-':>8}  "
                 f"{'yes' if isinstance(data.get('zdr'), dict) else 'no'}"
             )
+            print_scheduled_changes(str(d.get("slug", "-")), slug, data)
 
 
 def list_providers(args: argparse.Namespace) -> None:

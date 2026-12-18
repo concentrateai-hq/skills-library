@@ -64,13 +64,15 @@ rm -rf /tmp/concentrate-skills
 
 ### Manual
 
-Each skill is a folder with a `SKILL.md`. To add only the models skill to any agent that reads `~/.agents/skills/` (for example Pi and Codex):
+Copy the complete skill directory, including its references and scripts. To add only the models skill to any agent that reads `~/.agents/skills/` (for example Pi and Codex), clone into a fresh directory:
 
 ```bash
-mkdir -p ~/.agents/skills/concentrate-models
-curl -fsSL https://raw.githubusercontent.com/concentrateai-hq/skills-library/main/skills/concentrate-models/SKILL.md \
-  -o ~/.agents/skills/concentrate-models/SKILL.md
+git clone --depth 1 https://github.com/concentrateai-hq/skills-library.git concentrate-skills
+mkdir -p ~/.agents/skills
+cp -R concentrate-skills/skills/concentrate-models ~/.agents/skills/
 ```
+
+Manual copies do not auto-update. Copy the full directory again for updates, or use the `skills` installer above.
 
 ## Skills
 
